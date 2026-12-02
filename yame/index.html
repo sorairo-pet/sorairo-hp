@@ -15,13 +15,15 @@ function jstHm(){ try { return new Date().toLocaleTimeString('ja-JP', {timeZone:
 gtag('config', GA4_ID, {'jst_hm': jstHm()});
 var ADS_TEL_LABEL = 'I-BoCOu8_o0dEMrv8eVE'; // Google広告の「コンバージョン」で作った成果のラベル（空のあいだは送らない）
 var ADS_LINE_LABEL = '7w-RCP2F8JsdEMrv8eVE'; // 成果「HP LINEタップ」のラベル（空のあいだは送らない）
+// 押されたボタンの場所（2026/12/3）。「まとまりのid／ボタンの種類」＝例 header/header-tel・nav/sp-bar-line・price/tel-inline。見た目は何も変わらない
+function tapPos(el){ try { var s = el.closest('section[id]'); var w = s ? s.id : (el.closest('.hero-main') ? 'hero' : (el.closest('.final-cta') ? 'final-cta' : (el.closest('header') ? 'header' : (el.closest('nav') ? 'nav' : (el.closest('footer') ? 'footer' : 'other'))))); return w + '/' + ((el.getAttribute('class') || 'link').split(' ').join('.')); } catch (e) { return 'unknown'; } }
 document.addEventListener('click', function(e){
   var a = e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
   if (a && ADS_TEL_LABEL) gtag('event', 'conversion', {'send_to': 'AW-18467289034/' + ADS_TEL_LABEL});
-  if (a) gtag('event', 'tel_tap', {'send_to': GA4_ID, 'jst_hm': jstHm()});
+  if (a) gtag('event', 'tel_tap', {'send_to': GA4_ID, 'jst_hm': jstHm(), 'tap_pos': tapPos(a)});
   var l = e.target.closest ? e.target.closest('a[href*="lin.ee/"]') : null;
   if (l && ADS_LINE_LABEL) gtag('event', 'conversion', {'send_to': 'AW-18467289034/' + ADS_LINE_LABEL});
-  if (l) gtag('event', 'line_tap', {'send_to': GA4_ID, 'jst_hm': jstHm()});
+  if (l) gtag('event', 'line_tap', {'send_to': GA4_ID, 'jst_hm': jstHm(), 'tap_pos': tapPos(l)});
 });
 // どこまで読まれたか（2026/11/9）。各まとまり（section）の上の端が画面の上6割に入ったら、1回だけ section_view を送る（例 '04_prices'＝上から4番目の料金表。最初の画面＝ヒーローは数えない）。
 // 料金表は「本気で探している人」の目印として price_view も送る。見た目は何も変わらない
